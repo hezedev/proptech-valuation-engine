@@ -31,10 +31,31 @@ export default function Home() {
     }, 1500);
   };
 
-  // 3. Step 2 -> Step 3 (Reveal the result)
-  const handleReveal = () => {
-    if (!email) return;
+// 3. Step 2 -> Step 3 (Send Email and Reveal Result)
+  const handleReveal = async () => {
+    if (!email || !email.includes("@")) return;
+    
+    // Smooth transition to step 3 immediately so the user doesn't wait
     setStep(3);
+
+    try {
+      // Secretly ping our new backend API in the background
+      await fetch('/api/valuation', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          email: email,
+          zipcode: zipcode,
+          size: size,
+          estimate: Number(size) * 4800, 
+        }),
+      });
+      // (Normally we would handle success/error states here, but we'll keep the MVP clean)
+    } catch (error) {
+      console.error("Failed to ping API", error);
+    }
   };
 
   return (
